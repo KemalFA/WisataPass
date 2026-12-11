@@ -1,0 +1,44 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum HoldStatus {
+  ACTIVE
+  RELEASED
+}
+
+model Destination {
+  id             String      @id @default(uuid())
+  name           String
+  location       String
+  description    String
+  ticketPrice    Int
+  dailyQuota     Int
+  availableQuota Int
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  holds          QuotaHold[]
+
+  @@map("destinations")
+}
+
+model QuotaHold {
+  id            String     @id @default(uuid())
+  destinationId String
+  quantity      Int
+  status        HoldStatus @default(ACTIVE)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+
+  @@index([destinationId, status])
+  @@map("quota_holds")
+}
