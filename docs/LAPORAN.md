@@ -4,9 +4,9 @@
 | | |
 | :-- | :-- |
 | **Mata Kuliah** | Sistem Terintegrasi |
-| **Kelompok** | _[isi nomor/nama kelompok]_ |
-| **Anggota** | _[Nama – NIM]_<br>_[Nama – NIM]_<br>_[Nama – NIM]_ |
-| **Dosen Pengampu** | _[isi]_ |
+| **Kelompok** | _[12]_ |
+| **Anggota** | _[Alfitra Ulinuha Yusuf – 21120124130087]_<br>_[Hafizh Muhammad Akbar – 21120124130098]_<br>_[Muhammad Kemal Fikri Aldafi – 21120124130084]_ |
+| **Dosen Pengampu** | _[Ilmam Fauzi Hashbil Alim, S.T., M.Kom.]_ |
 | **Repository** | https://github.com/KemalFA/WisataPass |
 | **Tanggal** | Desember 2026 |
 
@@ -47,9 +47,9 @@ Node.js 20+, TypeScript, Express.js, Prisma ORM, Zod, Neon PostgreSQL, swagger-u
 ### 1.5 Pembagian Tugas Kelompok
 | Track | Branch | Penanggung jawab | Cakupan |
 | :-- | :-- | :-- | :-- |
-| A | `feat/destination-service` | _[nama]_ | Service A |
-| B | `feat/booking-service` | _[nama]_ | Service B |
-| C | `feat/docs-qa-report` | _[nama]_ | OpenAPI, Postman, skrip E2E, laporan |
+| A | `feat/destination-service` | _[Muhammad Kemal Fikri Aldafi]_ | Service A |
+| B | `feat/booking-service` | _[Alfitra Ulinuha Yusuf]_ | Service B |
+| C | `feat/docs-qa-report` | _[Hafizh Muhammad Akbar]_ | OpenAPI, Postman, skrip E2E, laporan |
 
 ---
 
