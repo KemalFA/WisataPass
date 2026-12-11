@@ -1,0 +1,344 @@
+openapi: 3.0.3
+info:
+  title: WisataPass - Destination Service API
+  version: 1.0.0
+  description: |
+    **Service A** pada sistem terintegrasi WisataPass. Mengelola data destinasi wisata
+    dan kuota tiket harian. Endpoint `/holds` dipanggil oleh `booking-service`
+    (komunikasi inter-service via HTTP REST) dan dijalankan di dalam `prisma.$transaction`
+    untuk mencegah overbooking.
+servers:
+  - url: http://localhost:3001
+    description: Lokal
+  - url: https://wisatapass-destination.vercel.app
+    description: Cloud (ganti dengan URL deployment sebenarnya)
+tags:
+  - name: Health
+  - name: Destinations
+  - name: Holds
+    description: Endpoint inter-service (dipanggil oleh booking-service)
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Cek status service dan koneksi database
+      responses:
+        '200':
+          description: Service sehat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+        '503':
+          description: Database tidak terjangkau
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/destinations:
+    get:
+      tags: [Destinations]
+      summary: Daftar destinasi wisata
+      parameters:
+        - name: isActive
+          in: query
+          schema: { type: string, enum: ['true', 'false'] }
+        - name: search
+          in: query
+          schema: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '200':
+          description: Daftar destinasi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Destination' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Destinations]
+      summary: Tambah destinasi baru
+      description: "`availableQuota` otomatis diisi sama dengan `dailyQuota`."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateDestinationRequest' }
+            example:
+              name: Candi Borobudur
+              location: Magelang, Jawa Tengah
+              description: Kompleks candi Buddha terbesar di dunia dengan zona naik struktur candi.
+              ticketPrice: 120000
+              dailyQuota: 100
+      responses:
+        '201':
+          description: Destinasi dibuat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinationResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /api/destinations/{id}:
+    parameters:
+      - $ref: '#/components/parameters/DestinationId'
+    get:
+      tags: [Destinations]
+      summary: Detail destinasi
+      description: Dipanggil juga oleh booking-service sebelum membuat hold.
+      responses:
+        '200':
+          description: Detail destinasi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinationResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Destinations]
+      summary: Perbarui destinasi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateDestinationRequest' }
+      responses:
+        '200':
+          description: Destinasi diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinationResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Destinations]
+      summary: Hapus destinasi
+      description: Ditolak dengan `409` apabila masih memiliki hold `ACTIVE`.
+      responses:
+        '200':
+          description: Destinasi dihapus
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessBase' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/destinations/{id}/holds:
+    parameters:
+      - $ref: '#/components/parameters/DestinationId'
+    post:
+      tags: [Holds]
+      summary: "[Inter-Service] Kunci kuota secara transaksional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HoldQuantityRequest' }
+            example: { quantity: 3 }
+      responses:
+        '201':
+          description: Kuota terkunci
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HoldCreatedResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Kuota tidak mencukupi atau destinasi nonaktif
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example:
+                success: false
+                error:
+                  code: QUOTA_EXCEEDED
+                  message: "Kuota tidak mencukupi. Tersedia: 2, diminta: 3"
+  /api/destinations/{id}/holds/{holdId}:
+    parameters:
+      - $ref: '#/components/parameters/DestinationId'
+      - $ref: '#/components/parameters/HoldId'
+    put:
+      tags: [Holds]
+      summary: "[Inter-Service] Ubah jumlah kuota hold"
+      description: Menghitung delta terhadap kuantitas sebelumnya, secara atomik.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HoldQuantityRequest' }
+            example: { quantity: 5 }
+      responses:
+        '200':
+          description: Hold diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HoldUpdatedResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Holds]
+      summary: "[Inter-Service] Lepas hold dan kembalikan kuota"
+      responses:
+        '200':
+          description: Hold dilepas (`RELEASED`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HoldReleasedResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+components:
+  parameters:
+    DestinationId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    HoldId:
+      name: holdId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    ValidationError:
+      description: Payload/query/path tidak valid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error:
+              code: VALIDATION_ERROR
+              message: Validasi gagal
+              details: [{ field: quantity, message: quantity minimal 1 }]
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error: { code: NOT_FOUND, message: Destinasi tidak ditemukan }
+    Conflict:
+      description: Pelanggaran aturan bisnis (INVALID_STATE / QUOTA_EXCEEDED / CONFLICT)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+  schemas:
+    SuccessBase:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, NOT_FOUND, CONFLICT, QUOTA_EXCEEDED, INVALID_STATE, BAD_GATEWAY, GATEWAY_TIMEOUT, INTERNAL_SERVER_ERROR]
+            message: { type: string }
+            details: { type: array, items: { type: object } }
+    HealthResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string, example: Service sehat }
+        data:
+          type: object
+          properties:
+            service: { type: string, example: destination-service }
+            status: { type: string, example: ok }
+            database: { type: string, example: connected }
+            timestamp: { type: string, format: date-time }
+    Destination:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        location: { type: string }
+        description: { type: string }
+        ticketPrice: { type: integer, description: Harga tiket satuan (IDR) }
+        dailyQuota: { type: integer }
+        availableQuota: { type: integer }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    DestinationResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessBase'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/Destination' }
+    CreateDestinationRequest:
+      type: object
+      required: [name, location, description, ticketPrice, dailyQuota]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 150 }
+        location: { type: string, minLength: 2, maxLength: 150 }
+        description: { type: string, minLength: 10, maxLength: 2000 }
+        ticketPrice: { type: integer, minimum: 0 }
+        dailyQuota: { type: integer, minimum: 1 }
+        isActive: { type: boolean }
+    UpdateDestinationRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 150 }
+        location: { type: string, minLength: 2, maxLength: 150 }
+        description: { type: string, minLength: 10, maxLength: 2000 }
+        ticketPrice: { type: integer, minimum: 0 }
+        dailyQuota: { type: integer, minimum: 1 }
+        isActive: { type: boolean }
+    HoldQuantityRequest:
+      type: object
+      required: [quantity]
+      properties:
+        quantity: { type: integer, minimum: 1 }
+    HoldCreatedResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessBase'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                id: { type: string, format: uuid, description: holdId }
+                destinationId: { type: string, format: uuid }
+                quantity: { type: integer }
+                status: { type: string, enum: [ACTIVE, RELEASED] }
+                remainingQuota: { type: integer }
+                createdAt: { type: string, format: date-time }
+                updatedAt: { type: string, format: date-time }
+    HoldUpdatedResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessBase'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                id: { type: string, format: uuid }
+                destinationId: { type: string, format: uuid }
+                previousQuantity: { type: integer }
+                quantity: { type: integer }
+                status: { type: string, enum: [ACTIVE, RELEASED] }
+                remainingQuota: { type: integer }
+                updatedAt: { type: string, format: date-time }
+    HoldReleasedResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessBase'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                id: { type: string, format: uuid }
+                destinationId: { type: string, format: uuid }
+                releasedQuantity: { type: integer }
+                status: { type: string, enum: [ACTIVE, RELEASED] }
+                remainingQuota: { type: integer }

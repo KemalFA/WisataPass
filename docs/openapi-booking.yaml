@@ -1,0 +1,267 @@
+openapi: 3.0.3
+info:
+  title: WisataPass - Booking Service API
+  version: 1.0.0
+  description: |
+    **Service B** pada sistem terintegrasi WisataPass. Mengelola pemesanan tiket dan
+    mengorkestrasi `destination-service` melalui HTTP REST (GET, POST, PUT, DELETE)
+    dengan timeout 15 detik dan compensating rollback.
+
+    | Operasi booking | Panggilan ke Service A |
+    | --- | --- |
+    | `POST /api/bookings` | `GET` detail destinasi, `POST` hold (`DELETE` hold bila simpan booking gagal) |
+    | `PUT /api/bookings/{id}` | `PUT` hold (jika `quantity` berubah) |
+    | `DELETE /api/bookings/{id}` | `DELETE` hold, lalu booking di-soft-cancel |
+servers:
+  - url: http://localhost:3002
+    description: Lokal
+  - url: https://wisatapass-booking.vercel.app
+    description: Cloud (ganti dengan URL deployment sebenarnya)
+tags:
+  - name: Health
+  - name: Bookings
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Cek status service dan koneksi booking_db
+      responses:
+        '200':
+          description: Service sehat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+        '503':
+          description: Database tidak terjangkau
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/bookings:
+    get:
+      tags: [Bookings]
+      summary: Daftar booking
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [CONFIRMED, CANCELLED] }
+        - name: destinationId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Daftar booking
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Booking' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Bookings]
+      summary: Buat booking (GET + POST ke Service A, DELETE bila rollback)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBookingRequest' }
+            example:
+              destinationId: b6d9f7b2-9c88-4c4e-9c71-2a0e1d5f4111
+              visitorName: Raka Pratama
+              visitorEmail: raka.pratama@example.com
+              visitDate: '2026-12-20'
+              quantity: 3
+      responses:
+        '201':
+          description: Booking terkonfirmasi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '502': { $ref: '#/components/responses/BadGateway' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /api/bookings/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Bookings]
+      summary: Detail booking
+      responses:
+        '200':
+          description: Detail booking
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Bookings]
+      summary: Perbarui booking (PUT hold bila quantity berubah)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateBookingRequest' }
+            example:
+              visitorName: Raka Pratama Putra
+              visitDate: '2026-12-22'
+              quantity: 5
+      responses:
+        '200':
+          description: Booking diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '502': { $ref: '#/components/responses/BadGateway' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+    delete:
+      tags: [Bookings]
+      summary: Batalkan booking (DELETE hold + soft-cancel)
+      responses:
+        '200':
+          description: Booking dibatalkan dan kuota dikembalikan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id: { type: string, format: uuid }
+                          bookingCode: { type: string, example: WST-7K4M9Q }
+                          status: { type: string, example: CANCELLED }
+                          releasedHoldId: { type: string, format: uuid }
+                          updatedAt: { type: string, format: date-time }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '502': { $ref: '#/components/responses/BadGateway' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+components:
+  responses:
+    ValidationError:
+      description: Payload/query/path tidak valid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error: { code: VALIDATION_ERROR, message: Validasi gagal, details: [] }
+    NotFound:
+      description: Booking atau destinasi tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error: { code: NOT_FOUND, message: Resource tidak ditemukan }
+    Conflict:
+      description: Kuota tidak cukup, destinasi nonaktif, atau booking sudah CANCELLED
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error: { code: QUOTA_EXCEEDED, message: Kuota tidak mencukupi }
+    BadGateway:
+      description: destination-service tidak terjangkau / error 5xx
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error: { code: BAD_GATEWAY, message: destination-service tidak dapat dihubungi }
+    GatewayTimeout:
+      description: destination-service tidak merespons dalam 15 detik
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error:
+              code: GATEWAY_TIMEOUT
+              message: Layanan destination-service tidak merespons dalam batas waktu 15 detik
+  schemas:
+    SuccessBase:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, NOT_FOUND, CONFLICT, QUOTA_EXCEEDED, INVALID_STATE, BAD_GATEWAY, GATEWAY_TIMEOUT, INTERNAL_SERVER_ERROR]
+            message: { type: string }
+            details: { type: array, items: { type: object } }
+    HealthResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data:
+          type: object
+          properties:
+            service: { type: string, example: booking-service }
+            status: { type: string, example: ok }
+            database: { type: string, example: connected }
+            timestamp: { type: string, format: date-time }
+    Booking:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        bookingCode: { type: string, example: WST-7K4M9Q }
+        destinationId: { type: string, format: uuid }
+        destinationName: { type: string }
+        holdId: { type: string, format: uuid }
+        visitorName: { type: string }
+        visitorEmail: { type: string, format: email }
+        visitDate: { type: string, example: '2026-12-20', description: Format YYYY-MM-DD }
+        quantity: { type: integer }
+        unitPrice: { type: integer }
+        totalPrice: { type: integer, description: quantity x unitPrice }
+        status: { type: string, enum: [CONFIRMED, CANCELLED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    BookingResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessBase'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/Booking' }
+    CreateBookingRequest:
+      type: object
+      required: [destinationId, visitorName, visitorEmail, visitDate, quantity]
+      properties:
+        destinationId: { type: string, format: uuid }
+        visitorName: { type: string, minLength: 2 }
+        visitorEmail: { type: string, format: email }
+        visitDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        quantity: { type: integer, minimum: 1, maximum: 50 }
+    UpdateBookingRequest:
+      type: object
+      minProperties: 1
+      properties:
+        visitorName: { type: string, minLength: 2 }
+        visitorEmail: { type: string, format: email }
+        visitDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        quantity: { type: integer, minimum: 1, maximum: 50 }
