@@ -1,0 +1,1046 @@
+{
+  "info": {
+    "_postman_id": "5cc76e83-017a-4a80-9ba1-4bc1c7408e6d",
+    "name": "WisataPass - Integrated System",
+    "description": "Koleksi pengujian Service A (destination-service) dan Service B (booking-service) beserta alur integrasi 4 method HTTP (GET, POST, PUT, DELETE). Jalankan folder berurutan menggunakan Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Service A - Destination",
+      "item": [
+        {
+          "name": "A1 - Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('database connected', () => pm.expect(pm.response.json().data.database).to.eql('connected'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A2 - List Destinations (seed 5)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('minimal 5 destinasi seed', () => pm.expect(d.length).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A3 - Create Destination",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Destinasi Uji Postman\",\n  \"location\": \"Semarang, Jawa Tengah\",\n  \"description\": \"Destinasi sementara untuk pengujian koleksi Postman.\",\n  \"ticketPrice\": 50000,\n  \"dailyQuota\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('testDestinationId', d.id);",
+                  "pm.test('availableQuota == dailyQuota', () => pm.expect(d.availableQuota).to.eql(d.dailyQuota));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A4 - Get Destination by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A5 - Update Destination",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketPrice\": 60000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('harga terupdate', () => pm.expect(pm.response.json().data.ticketPrice).to.eql(60000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A6 - Create Hold (qty 3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('testHoldId', d.id);",
+                  "pm.test('remainingQuota 7', () => pm.expect(d.remainingQuota).to.eql(7));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A7 - Update Hold (qty 5)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('remainingQuota 5', () => pm.expect(pm.response.json().data.remainingQuota).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A8 - Delete Destination saat hold ACTIVE (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A9 - Release Hold",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('kuota kembali 10', () => pm.expect(pm.response.json().data.remainingQuota).to.eql(10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A10 - Release Hold lagi (409 INVALID_STATE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error.code = INVALID_STATE', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_STATE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A11 - Delete Destination (cleanup)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A12 [Negatif] Get ID bukan UUID (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/bukan-uuid"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error.code = VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A13 [Negatif] Get ID tidak ada (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/00000000-0000-4000-8000-000000000000"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error.code = NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A14 [Negatif] Create body invalid (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"x\",\n  \"ticketPrice\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error.code = VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A15 [Negatif] Hold quantity 0 (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}/holds"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error.code = VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service B - Booking & Integrasi 4-Method",
+      "item": [
+        {
+          "name": "B1 - Health Booking Service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('database connected', () => pm.expect(pm.response.json().data.database).to.eql('connected'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B2 - [Service A] Pilih destinasi & catat kuota awal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations?isActive=true"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json().data;",
+                  "const d = list.find(x => x.isActive && x.availableQuota >= 10) || list[0];",
+                  "pm.collectionVariables.set('destinationId', d.id);",
+                  "pm.collectionVariables.set('quotaBefore', d.availableQuota);",
+                  "pm.collectionVariables.set('unitPrice', d.ticketPrice);",
+                  "pm.test('destinasi dipilih', () => pm.expect(d.id).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B3 - Create Booking (GET + POST hold)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"{{destinationId}}\",\n  \"visitorName\": \"Raka Pratama\",\n  \"visitorEmail\": \"raka.pratama@example.com\",\n  \"visitDate\": \"2026-12-20\",\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json().data;",
+                  "pm.collectionVariables.set('bookingId', b.id);",
+                  "pm.collectionVariables.set('holdId', b.holdId);",
+                  "pm.test('bookingCode WST-XXXXXX', () => pm.expect(b.bookingCode).to.match(/^WST-[A-Z0-9]{6}$/));",
+                  "pm.test('totalPrice = qty x unitPrice', () => pm.expect(b.totalPrice).to.eql(b.quantity * b.unitPrice));",
+                  "pm.test('status CONFIRMED', () => pm.expect(b.status).to.eql('CONFIRMED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B4 - [Service A] Kuota berkurang 3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const before = Number(pm.collectionVariables.get('quotaBefore'));",
+                  "pm.test('availableQuota = awal - 3', () => pm.expect(pm.response.json().data.availableQuota).to.eql(before - 3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B5 - Get Booking by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B6 - List Bookings (filter CONFIRMED)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings?status=CONFIRMED"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B7 - Update Booking qty 3 -> 5 (PUT hold)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitorName\": \"Raka Pratama Putra\",\n  \"visitDate\": \"2026-12-22\",\n  \"quantity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json().data;",
+                  "pm.test('quantity 5', () => pm.expect(b.quantity).to.eql(5));",
+                  "pm.test('totalPrice sinkron', () => pm.expect(b.totalPrice).to.eql(5 * b.unitPrice));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B8 - [Service A] Kuota = awal - 5",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const before = Number(pm.collectionVariables.get('quotaBefore'));",
+                  "pm.test('availableQuota = awal - 5', () => pm.expect(pm.response.json().data.availableQuota).to.eql(before - 5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B9 - Update Booking qty 5 -> 2 (kurangi)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('quantity 2', () => pm.expect(pm.response.json().data.quantity).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B10 - Update Metadata saja (tanpa panggilan PUT hold)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitorEmail\": \"raka.baru@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('email berubah', () => pm.expect(pm.response.json().data.visitorEmail).to.eql('raka.baru@example.com'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B11 - Cancel Booking (DELETE hold + soft-cancel)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status CANCELLED', () => pm.expect(pm.response.json().data.status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B12 - [Service A] Kuota kembali utuh",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const before = Number(pm.collectionVariables.get('quotaBefore'));",
+                  "pm.test('availableQuota pulih', () => pm.expect(pm.response.json().data.availableQuota).to.eql(before));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B13 [Negatif] Cancel dua kali (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B14 [Negatif] Update booking CANCELLED (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B15 [Negatif] Create body invalid (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"abc\",\n  \"visitorName\": \"R\",\n  \"visitorEmail\": \"bukan-email\",\n  \"visitDate\": \"20-12-2026\",\n  \"quantity\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error.code = VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B16 [Negatif] Destinasi tidak ada (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"00000000-0000-4000-8000-000000000000\",\n  \"visitorName\": \"Raka Pratama\",\n  \"visitorEmail\": \"raka.pratama@example.com\",\n  \"visitDate\": \"2026-12-20\",\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error.code = NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B17a [Negatif-setup] [Service A] Buat destinasi kuota 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Destinasi Kuota Kecil\",\n  \"location\": \"Semarang, Jawa Tengah\",\n  \"description\": \"Destinasi sementara untuk uji kuota tidak mencukupi.\",\n  \"ticketPrice\": 10000,\n  \"dailyQuota\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('lowQuotaDestinationId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B17b [Negatif] Quantity melebihi kuota (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"{{lowQuotaDestinationId}}\",\n  \"visitorName\": \"Raka Pratama\",\n  \"visitorEmail\": \"raka.pratama@example.com\",\n  \"visitDate\": \"2026-12-20\",\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error.code = QUOTA_EXCEEDED', () => pm.expect(pm.response.json().error.code).to.eql('QUOTA_EXCEEDED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B17c [Negatif-cleanup] [Service A] Hapus destinasi kuota kecil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{lowQuotaDestinationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B18 [Negatif] Get booking tidak ada (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BOOKING_BASE_URL}}/api/bookings/00000000-0000-4000-8000-000000000000"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error.code = NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "testDestinationId",
+      "value": ""
+    },
+    {
+      "key": "testHoldId",
+      "value": ""
+    },
+    {
+      "key": "destinationId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "holdId",
+      "value": ""
+    },
+    {
+      "key": "quotaBefore",
+      "value": ""
+    },
+    {
+      "key": "unitPrice",
+      "value": ""
+    },
+    {
+      "key": "lowQuotaDestinationId",
+      "value": ""
+    }
+  ]
+}
