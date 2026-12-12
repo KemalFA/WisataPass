@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "5cc76e83-017a-4a80-9ba1-4bc1c7408e6d",
+    "_postman_id": "e58f1358-24b0-4ad7-8d3f-29e73ea50a2f",
     "name": "WisataPass - Integrated System",
     "description": "Koleksi pengujian Service A (destination-service) dan Service B (booking-service) beserta alur integrasi 4 method HTTP (GET, POST, PUT, DELETE). Jalankan folder berurutan menggunakan Collection Runner.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -14,9 +14,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/health"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/health"
           },
           "event": [
             {
@@ -36,9 +34,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations"
           },
           "event": [
             {
@@ -64,9 +60,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
-            },
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Destinasi Uji Postman\",\n  \"location\": \"Semarang, Jawa Tengah\",\n  \"description\": \"Destinasi sementara untuk pengujian koleksi Postman.\",\n  \"ticketPrice\": 50000,\n  \"dailyQuota\": 10\n}",
@@ -97,9 +91,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
           },
           "event": [
             {
@@ -123,9 +115,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
-            },
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"ticketPrice\": 60000\n}",
@@ -159,9 +149,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds"
-            },
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"quantity\": 3\n}",
@@ -197,9 +185,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
-            },
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"quantity\": 5\n}",
@@ -228,9 +214,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
           },
           "event": [
             {
@@ -249,9 +233,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
           },
           "event": [
             {
@@ -271,9 +253,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}/holds/{{testHoldId}}"
           },
           "event": [
             {
@@ -293,9 +273,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{testDestinationId}}"
           },
           "event": [
             {
@@ -314,9 +292,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/bukan-uuid"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/bukan-uuid"
           },
           "event": [
             {
@@ -336,9 +312,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/00000000-0000-4000-8000-000000000000"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/00000000-0000-4000-8000-000000000000"
           },
           "event": [
             {
@@ -363,9 +337,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
-            },
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"x\",\n  \"ticketPrice\": -1\n}",
@@ -399,9 +371,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}/holds"
-            },
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/00000000-0000-4000-8000-000000000000/holds",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"quantity\": 0\n}",
@@ -435,9 +405,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/health"
-            }
+            "url": "{{BOOKING_BASE_URL}}/health"
           },
           "event": [
             {
@@ -457,9 +425,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations?isActive=true"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations?isActive=true"
           },
           "event": [
             {
@@ -489,9 +455,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"destinationId\": \"{{destinationId}}\",\n  \"visitorName\": \"Raka Pratama\",\n  \"visitorEmail\": \"raka.pratama@example.com\",\n  \"visitDate\": \"2026-12-20\",\n  \"quantity\": 3\n}",
@@ -525,9 +489,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
           },
           "event": [
             {
@@ -548,9 +510,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
-            }
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
           },
           "event": [
             {
@@ -569,9 +529,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings?status=CONFIRMED"
-            }
+            "url": "{{BOOKING_BASE_URL}}/api/bookings?status=CONFIRMED"
           },
           "event": [
             {
@@ -595,9 +553,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"visitorName\": \"Raka Pratama Putra\",\n  \"visitDate\": \"2026-12-22\",\n  \"quantity\": 5\n}",
@@ -628,9 +584,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
           },
           "event": [
             {
@@ -656,9 +610,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"quantity\": 2\n}",
@@ -692,9 +644,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"visitorEmail\": \"raka.baru@example.com\"\n}",
@@ -723,9 +673,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
-            }
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
           },
           "event": [
             {
@@ -745,9 +693,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{destinationId}}"
           },
           "event": [
             {
@@ -768,9 +714,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
-            }
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
           },
           "event": [
             {
@@ -794,9 +738,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/{{bookingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"quantity\": 1\n}",
@@ -829,9 +771,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"destinationId\": \"abc\",\n  \"visitorName\": \"R\",\n  \"visitorEmail\": \"bukan-email\",\n  \"visitDate\": \"20-12-2026\",\n  \"quantity\": 0\n}",
@@ -865,9 +805,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"destinationId\": \"00000000-0000-4000-8000-000000000000\",\n  \"visitorName\": \"Raka Pratama\",\n  \"visitorEmail\": \"raka.pratama@example.com\",\n  \"visitDate\": \"2026-12-20\",\n  \"quantity\": 3\n}",
@@ -901,9 +839,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations"
-            },
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Destinasi Kuota Kecil\",\n  \"location\": \"Semarang, Jawa Tengah\",\n  \"description\": \"Destinasi sementara untuk uji kuota tidak mencukupi.\",\n  \"ticketPrice\": 10000,\n  \"dailyQuota\": 2\n}",
@@ -937,9 +873,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings"
-            },
+            "url": "{{BOOKING_BASE_URL}}/api/bookings",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"destinationId\": \"{{lowQuotaDestinationId}}\",\n  \"visitorName\": \"Raka Pratama\",\n  \"visitorEmail\": \"raka.pratama@example.com\",\n  \"visitDate\": \"2026-12-20\",\n  \"quantity\": 3\n}",
@@ -968,9 +902,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{DESTINATION_BASE_URL}}/api/destinations/{{lowQuotaDestinationId}}"
-            }
+            "url": "{{DESTINATION_BASE_URL}}/api/destinations/{{lowQuotaDestinationId}}"
           },
           "event": [
             {
@@ -989,9 +921,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{BOOKING_BASE_URL}}/api/bookings/00000000-0000-4000-8000-000000000000"
-            }
+            "url": "{{BOOKING_BASE_URL}}/api/bookings/00000000-0000-4000-8000-000000000000"
           },
           "event": [
             {
