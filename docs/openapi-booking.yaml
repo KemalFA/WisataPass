@@ -15,7 +15,7 @@ info:
 servers:
   - url: http://localhost:3002
     description: Lokal
-  - url: https://wisatapass-booking.vercel.app
+  - url: https://wisata-pass-booking.vercel.app
     description: Cloud (ganti dengan URL deployment sebenarnya)
 tags:
   - name: Health

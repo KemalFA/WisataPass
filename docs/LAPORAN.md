@@ -47,9 +47,9 @@ Node.js 20+, TypeScript, Express.js, Prisma ORM, Zod, Neon PostgreSQL, swagger-u
 ### 1.5 Pembagian Tugas Kelompok
 | Track | Branch | Penanggung jawab | Cakupan |
 | :-- | :-- | :-- | :-- |
-| A | `feat/destination-service` | _[Muhammad Kemal Fikri Aldafi]_ | Service A |
-| B | `feat/booking-service` | _[Alfitra Ulinuha Yusuf]_ | Service B |
-| C | `feat/docs-qa-report` | _[Hafizh Muhammad Akbar]_ | OpenAPI, Postman, skrip E2E, laporan |
+| A | `feat/destination-service` | Muhammad Kemal Fikri Aldafi | Service A |
+| B | `feat/booking-service` | Alfitra Ulinuha Yusuf | Service B |
+| C | `feat/docs-qa-report` | Hafizh Muhammad Akbar | OpenAPI, Postman, skrip E2E, laporan |
 
 ---
 
@@ -363,8 +363,8 @@ gitGraph
 ### 4.1 Platform dan URL Publik
 | Service | Platform | URL Publik | Status |
 | :-- | :-- | :-- | :-- |
-| destination-service | Vercel | `https://_[isi]_.vercel.app` | _[ ]_ |
-| booking-service | Vercel | `https://_[isi]_.vercel.app` | _[ ]_ |
+| destination-service | Vercel | https://wisata-pass-destination-service.vercel.app | Aktif |
+| booking-service | Vercel | https://wisata-pass-booking.vercel.app | Aktif |
 
 ### 4.2 Environment Variable
 | Service | Variabel |
@@ -379,27 +379,30 @@ gitGraph
 4. Jalankan E2E cloud-to-cloud (`scripts/e2e-cloud-test.ts`) dan Postman.
 
 ### 4.4 Bukti Deployment
+
 | No | Bukti | Berkas |
 | :-- | :-- | :-- |
-| 1 | Dashboard deployment destination-service | `docs/assets/deploy-destination.png` |
-| 2 | Dashboard deployment booking-service | `docs/assets/deploy-booking.png` |
-| 3 | Environment variable (nilai rahasia disamarkan) | `docs/assets/deploy-env.png` |
-| 4 | `GET /health` destination-service (cloud) | `docs/assets/health-destination.png` |
-| 5 | `GET /health` booking-service (cloud) | `docs/assets/health-booking.png` |
+| 1 | `GET /health` destination-service (cloud) | `docs/assets/health-destination.png` |
+| 2 | `GET /health` booking-service (cloud) | `docs/assets/health-booking.png` |
 
-> _[Sisipkan tangkapan layar: `![Deskripsi](assets/nama-file.png)`]_
+![Health destination-service](assets/health-destination.png)
 
----
-
+![Health booking-service](assets/health-booking.png)
 ## 5. B.4 Dokumentasi API
 
 ### 5.1 Swagger UI / OpenAPI
 | Service | Swagger UI | Berkas OpenAPI |
 | :-- | :-- | :-- |
-| destination-service | `<URL-A>/docs` | `docs/openapi-destination.yaml` |
-| booking-service | `<URL-B>/docs` | `docs/openapi-booking.yaml` |
+| destination-service | https://wisata-pass-destination-service.vercel.app/docs | `docs/openapi-destination.yaml` |
+| booking-service | https://wisata-pass-booking.vercel.app/docs | `docs/openapi-booking.yaml` |
 
-> _[Tangkapan layar Swagger UI: `assets/swagger-destination.png`, `assets/swagger-booking.png`]_
+**Swagger UI destination-service (cloud)**
+
+![Swagger destination-service](assets/swagger-destination-cloud.png)
+
+**Swagger UI booking-service (cloud)**
+
+![Swagger booking-service](assets/swagger-booking-cloud.png)
 
 ### 5.2 Ringkasan Endpoint
 **Service A**
@@ -429,11 +432,15 @@ gitGraph
 Berkas: `docs/postman_collection.json` dan `docs/postman_environment.json`.
 1. Import kedua berkas ke Postman, pilih environment **WisataPass - Local & Cloud**.
 2. Atur `DESTINATION_BASE_URL` dan `BOOKING_BASE_URL` (lokal atau URL cloud).
-3. Jalankan folder **Service A** lalu **Service B** dengan *Collection Runner* secara berurutan (variabel `destinationId`, `bookingId`, dst. terisi otomatis oleh test script).
+3. Jalankan seluruh collection dengan *Collection Runner*. Variabel `destinationId`, `bookingId`, dan seterusnya terisi otomatis oleh test script.
 
-> _[Tangkapan layar hasil Collection Runner: `assets/postman-runner.png`]_
+**Hasil Collection Runner (lokal)**
 
----
+![Postman Collection Runner lokal](assets/postman-runner.png)
+
+**Hasil Collection Runner (cloud)**
+
+![Postman Collection Runner cloud](assets/postman-cloud.png)
 
 ## 6. Pengujian
 
@@ -452,18 +459,26 @@ Skenario yang diverifikasi:
 
 ### 6.2 Hasil Pengujian
 
+### 6.2 Hasil Pengujian
+
 | Lingkungan | Pengujian | Tanggal | Lulus | Gagal | Bukti |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | Lokal | Skrip E2E | 12 Desember 2026 | 32 | 0 | `assets/e2e-local.png` |
 | Lokal | Postman Collection Runner | 12 Desember 2026 | 64 | 0 | `assets/postman-runner.png` |
-| Cloud-to-cloud | Skrip E2E | _[ ]_ | _[ ]_ | _[ ]_ | `assets/e2e-cloud.png` |
-| Cloud-to-cloud | Postman Collection Runner | _[ ]_ | _[ ]_ | _[ ]_ | `assets/postman-cloud.png` |
+| Cloud-to-cloud | Skrip E2E | 12 Desember 2026 | 32 | 0 | `assets/e2e-cloud.png` |
+| Cloud-to-cloud | Postman Collection Runner | 12 Desember 2026 | 64 | 0 | `assets/postman-cloud.png` |
 
 **Bukti pengujian lokal**
 
 ![Hasil skrip E2E lokal](assets/e2e-local.png)
 
 ![Hasil Postman Collection Runner lokal](assets/postman-runner.png)
+
+**Bukti pengujian cloud-to-cloud**
+
+![Hasil skrip E2E cloud](assets/e2e-cloud.png)
+
+![Hasil Postman Collection Runner cloud](assets/postman-cloud.png)
 
 ## 7. Kesimpulan
 WisataPass berhasil memenuhi ketentuan tugas: dua service independen dengan database terpisah, komunikasi HTTP REST memakai keempat method, deployment cloud, serta dokumentasi API lengkap (Swagger/OpenAPI dan Postman). Transaksi atomik pada kuota dan compensating rollback menjaga konsistensi data lintas service.
