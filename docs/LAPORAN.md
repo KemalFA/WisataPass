@@ -4,9 +4,9 @@
 | | |
 | :-- | :-- |
 | **Mata Kuliah** | Sistem Terintegrasi |
-| **Kelompok** | _[12]_ |
-| **Anggota** | _[Alfitra Ulinuha Yusuf – 21120124130087]_<br>_[Hafizh Muhammad Akbar – 21120124130098]_<br>_[Muhammad Kemal Fikri Aldafi – 21120124130084]_ |
-| **Dosen Pengampu** | _[Ilmam Fauzi Hashbil Alim, S.T., M.Kom.]_ |
+| **Kelompok** | 12 |
+| **Anggota** | Alfitra Ulinuha Yusuf – 21120124130087 <br> Hafizh Muhammad Akbar – 21120124130098 <br> Muhammad Kemal Fikri Aldafi – 21120124130084 |
+| **Dosen Pengampu** | Ilmam Fauzi Hashbil Alim, S.T., M.Kom. |
 | **Repository** | https://github.com/KemalFA/WisataPass |
 | **Tanggal** | Desember 2026 |
 
@@ -451,14 +451,19 @@ Skenario yang diverifikasi:
 6. `DELETE /api/bookings/:id` → status `CANCELLED`, kuota pulih, cancel kedua kali → `409`.
 
 ### 6.2 Hasil Pengujian
-| Lingkungan | Tanggal | Lulus | Gagal | Bukti |
-| :-- | :-- | :-- | :-- | :-- |
-| Lokal | _[ ]_ | _[ ]_ | _[ ]_ | `assets/e2e-local.png` |
-| Cloud-to-cloud | _[ ]_ | _[ ]_ | _[ ]_ | `assets/e2e-cloud.png` |
 
-> _[Tempel output terminal e2e-cloud-test.ts]_
+| Lingkungan | Pengujian | Tanggal | Lulus | Gagal | Bukti |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| Lokal | Skrip E2E | 12 Desember 2026 | 32 | 0 | `assets/e2e-local.png` |
+| Lokal | Postman Collection Runner | 12 Desember 2026 | 64 | 0 | `assets/postman-runner.png` |
+| Cloud-to-cloud | Skrip E2E | _[ ]_ | _[ ]_ | _[ ]_ | `assets/e2e-cloud.png` |
+| Cloud-to-cloud | Postman Collection Runner | _[ ]_ | _[ ]_ | _[ ]_ | `assets/postman-cloud.png` |
 
----
+**Bukti pengujian lokal**
+
+![Hasil skrip E2E lokal](assets/e2e-local.png)
+
+![Hasil Postman Collection Runner lokal](assets/postman-runner.png)
 
 ## 7. Kesimpulan
 WisataPass berhasil memenuhi ketentuan tugas: dua service independen dengan database terpisah, komunikasi HTTP REST memakai keempat method, deployment cloud, serta dokumentasi API lengkap (Swagger/OpenAPI dan Postman). Transaksi atomik pada kuota dan compensating rollback menjaga konsistensi data lintas service.
