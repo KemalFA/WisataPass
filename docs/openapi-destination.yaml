@@ -10,7 +10,7 @@ info:
 servers:
   - url: http://localhost:3001
     description: Lokal
-  - url: https://wisatapass-destination.vercel.app
+  - url: https://wisata-pass-destination-service.vercel.app
     description: Cloud (ganti dengan URL deployment sebenarnya)
 tags:
   - name: Health
